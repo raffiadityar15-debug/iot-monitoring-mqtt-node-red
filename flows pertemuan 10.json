@@ -1,0 +1,270 @@
+[
+    {
+        "id": "dba78dc6ec076e94",
+        "type": "tab",
+        "label": "Dashboard IoT Suhu dan Relay",
+        "disabled": false,
+        "info": "Dashboard monitoring suhu dan kontrol relay/PWM via MQTT."
+    },
+    {
+        "id": "6db9e2e786e4c2eb",
+        "type": "mqtt in",
+        "z": "dba78dc6ec076e94",
+        "name": "Terima Suhu Python",
+        "topic": "iot/2410010266/sensor/suhu",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "mqtt_broker_local",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 180,
+        "y": 120,
+        "wires": [
+            [
+                "f53deb6cfdc57fb1",
+                "fb24f6c10ab6b5ea"
+            ]
+        ]
+    },
+    {
+        "id": "f53deb6cfdc57fb1",
+        "type": "json",
+        "z": "dba78dc6ec076e94",
+        "name": "Parse Data Suhu",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 390,
+        "y": 120,
+        "wires": [
+            [
+                "3908292777129dcf"
+            ]
+        ]
+    },
+    {
+        "id": "3908292777129dcf",
+        "type": "function",
+        "z": "dba78dc6ec076e94",
+        "name": "Ambil Nilai Suhu",
+        "func": "\nlet data = msg.payload;\n\n// Jika payload berupa teks, coba ubah menjadi JSON\nif (typeof data === \"string\") {\n    try {\n        data = JSON.parse(data);\n    } catch (e) {\n        // Jika bukan JSON, ubah menjadi angka\n        data = Number(data);\n    }\n}\n\n// Ambil nilai suhu\nlet suhu;\n\nif (data !== null && typeof data === \"object\") {\n    suhu = Number(data.suhu ?? data.temperature ?? data.value);\n} else {\n    suhu = Number(data);\n}\n\n// Periksa apakah suhu valid\nif (!Number.isFinite(suhu)) {\n    node.warn(\"Data suhu tidak valid: \" + JSON.stringify(msg.payload));\n    return null;\n}\n\n// Kirim angka ke Gauge\nmsg.payload = suhu;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 610,
+        "y": 120,
+        "wires": [
+            [
+                "15992488ee18a16a"
+            ]
+        ]
+    },
+    {
+        "id": "15992488ee18a16a",
+        "type": "ui_gauge",
+        "z": "dba78dc6ec076e94",
+        "name": "Gauge Suhu",
+        "group": "512b299b016b1f7d",
+        "order": 1,
+        "width": "6",
+        "height": "4",
+        "gtype": "gage",
+        "title": "Suhu Ruangan",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "60",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "30",
+        "seg2": "40",
+        "diff": false,
+        "className": "",
+        "x": 840,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "4f4a136468b7f2f8",
+        "type": "ui_switch",
+        "z": "dba78dc6ec076e94",
+        "name": "Switch Relay",
+        "label": "Relay GPIO 26",
+        "tooltip": "Aktif/nonaktifkan relay virtual",
+        "group": "11b079ea85fabbb5",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "decouple": "false",
+        "topic": "",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "animate": true,
+        "className": "",
+        "x": 190,
+        "y": 240,
+        "wires": [
+            [
+                "6c6d19398a48fadd"
+            ]
+        ]
+    },
+    {
+        "id": "6c6d19398a48fadd",
+        "type": "mqtt out",
+        "z": "dba78dc6ec076e94",
+        "name": "Kirim Perintah Relay",
+        "topic": "iot/2410010266/aktuator/relay",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_local",
+        "x": 470,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "0c85b99cf409bd7c",
+        "type": "ui_slider",
+        "z": "dba78dc6ec076e94",
+        "name": "Slider PWM",
+        "label": "Kecerahan LED (PWM)",
+        "tooltip": "Nilai PWM 0 sampai 255",
+        "group": "11b079ea85fabbb5",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "outs": "end",
+        "topic": "",
+        "topicType": "str",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "className": "",
+        "x": 200,
+        "y": 340,
+        "wires": [
+            [
+                "72a5a97033ba382d"
+            ]
+        ]
+    },
+    {
+        "id": "72a5a97033ba382d",
+        "type": "mqtt out",
+        "z": "dba78dc6ec076e94",
+        "name": "Kirim Nilai PWM",
+        "topic": "iot/2410010266/aktuator/pwm",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_local",
+        "x": 470,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "59803d15a22e3314",
+        "type": "comment",
+        "z": "dba78dc6ec076e94",
+        "name": "Topik MQTT menggunakan NIM 2410010266.",
+        "info": "Ketiga topik MQTT sudah disesuaikan dengan NIM mahasiswa.",
+        "x": 390,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "fb24f6c10ab6b5ea",
+        "type": "debug",
+        "z": "dba78dc6ec076e94",
+        "name": "debug 4",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 320,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "mqtt_broker_local",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Lokal",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "NodeRED-Dashboard",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "512b299b016b1f7d",
+        "type": "ui_group",
+        "name": "Monitoring Suhu",
+        "tab": "f52764f40287cdef",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "11b079ea85fabbb5",
+        "type": "ui_group",
+        "name": "Kontrol Aktuator",
+        "tab": "f52764f40287cdef",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "f52764f40287cdef",
+        "type": "ui_tab",
+        "name": "Monitoring IoT",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "4c6c69625364236b",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
